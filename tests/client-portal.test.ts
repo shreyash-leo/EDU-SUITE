@@ -31,6 +31,7 @@ describe("Distinct client school entry points", () => {
  it("pending structure drafts lead to review", () => expect(schoolEntryDestination("Structure Management","ACTIVE","DRAFT_CHANGES_PENDING")).toEqual({view:"workspace",intent:"review"}));
  it("incomplete structure completion requests an editable draft", () => expect(schoolEntryDestination("Structure Management","ACTIVE","INCOMPLETE_ACTIVE")).toEqual({view:"workspace",intent:"edit"}));
  it("Review & History retains its own entry", () => expect(schoolEntryDestination("Review & History","ACTIVE","ACTIVE")).toEqual({view:"workspace",intent:"review"}));
+ it("Workload Management opens its school/year workspace without entering Structure editing", () => expect(schoolEntryDestination("Workload Management","ACTIVE","ACTIVE")).toEqual({view:"workload",intent:"default"}));
  it("inactive schools can only open read-only details", () => expect(schoolEntryDestination("Structure Management","INACTIVE","ACTIVE")).toEqual({view:"details",intent:"default"}));
 });
 

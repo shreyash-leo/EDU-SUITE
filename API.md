@@ -204,3 +204,24 @@ Advanced events may also specify `operation: "timing"` with `kind: "working"`, `
 Adopting version 2 converts legacy `nonWorkingDays` into explicit board weekly Default Holiday events and clears the draft's legacy toggle list. The original publication is untouched. Fresh UI-created version-2 years and newly registered boards use the same representation. These weekly families can be overridden directly at narrower scopes. Regular weekly working-day summaries resolve the effective holiday families per classroom; actual dates, monthly exceptions and instructional minutes continue to use full calendar resolution.
 
 Advanced rule creation now uses one event workflow for timing, working day, half-day and non-working conditions. Special-template creation edits timing only; the event supplies scope and recurrence. Temporary templates are persisted only when selected by the saved event. Effective previews sample both child and ancestor dates so shortening a vacation also shows reopened dates.
+
+## Workload Management phases 1–5
+
+Workload routes are organization-admin only and derive tenant scope from the authenticated session. A workload year cannot start until its school/year has a published Structure revision.
+
+- `GET /workload/years/:yearId` returns workspace status, source revision, draft configuration, Structure board/classroom projection, school subjects and organization teachers.
+- `POST /workload/years/:yearId/draft` creates a lock-protected revision linked to the current published Structure revision.
+- `PUT /workload/years/:yearId/config` requires `{revisionId, lock, config}` and rejects stale/replaced drafts and cross-tenant subject/teacher/classroom references.
+- `GET /workload/years/:yearId/capacity?classroomId=...` returns standard-week and annual duration capacity, duration balance and estimated annual subject projections.
+- `POST /workload/years/:yearId/validate-targets` validates explicit standard-week completion for selected classroom IDs, including elective lower-bound behavior.
+- `POST /workload/years/:yearId/teacher-capacity` validates a teacher profile and returns physical, protected, reserve, usable, workload and occupancy values.
+- `GET /workload/years/:yearId/review` recomputes structured blockers, warnings and information, including shared-teacher commitments from overlapping approved academic years.
+- `POST /workload/years/:yearId/acknowledge-warning` requires `{revisionId, lock, issueKey, reason}` and records actor/time/reason against the current issue fact hash.
+- `POST /workload/years/:yearId/approve` atomically approves the exact draft only when blockers are zero and all current warnings are acknowledged.
+- `POST /workload/years/:yearId/rebase-preview` reports records affected by a newer Structure publication. `POST /workload/years/:yearId/rebase` requires explicit confirmation and creates a replacement revision.
+- `POST /workload/years/:yearId/copy-forward` selectively copies approved workload facts into an unused target year and always requires revalidation.
+- `GET /workload/years/:yearId/timetable-contract` returns the read-only version-1 Master Timetable input contract for the compatible approved workload revision.
+- School subjects use `GET|POST /institutions/:institutionId/workload-subjects` and `PUT /institutions/:institutionId/workload-subjects/:subjectId`.
+- Organization teachers use `GET|POST /workload/teachers` and `PUT /workload/teachers/:teacherId`.
+
+Teaching assignments and duties are revision facts written through the lock-protected config endpoint. Workload approval remains separate from timetable feasibility and publication; no timetable generation or Subject Combinator endpoint exists.

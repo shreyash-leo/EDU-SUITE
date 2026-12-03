@@ -37,7 +37,7 @@ export type SchoolIntent =
   "default" | "review" | "calendar" | "grades" | "edit" | "bell" | "history";
 type Open = (
   school: RecordData,
-  view: "details" | "workspace",
+  view: "details" | "workspace" | "workload",
   intent?: SchoolIntent,
 ) => void;
 function structureAction(status: string) {
@@ -231,7 +231,8 @@ export function ClientPortal({
       sessionStorage.setItem(storage, JSON.stringify({ filters, view }));
   }, [storage, ready, filters, view]);
   const overview = ["Dashboard", "Overview"].includes(page),
-    structure = page === "Structure Management";
+    structure = page === "Structure Management",
+    workload = page === "Workload Management";
   useEffect(() => {
     if (!ready) return;
     let current = true;
@@ -370,6 +371,8 @@ export function ClientPortal({
         title={
           overview
             ? organizationName || "Organization overview"
+            : workload
+              ? "Workload Management"
             : structure
               ? "Structure Management"
               : "Schools"
@@ -377,6 +380,8 @@ export function ClientPortal({
         text={
           overview
             ? "Your schools, academic setup and shared subscription at a glance."
+            : workload
+              ? "Define classroom subject demand and teacher capacity from each school’s published Structure configuration."
             : structure
               ? "Manage academic structures, classrooms, bell schedules and calendars across your schools."
               : "Browse every registered school. Registration details are managed by Super Admin."
@@ -578,11 +583,12 @@ export function ClientPortal({
           <div className="section-head">
             <div>
               <p className="eyebrow">
-                {structure ? "Academic workspace" : "School directory"}
+                {structure ? "Academic workspace" : workload ? "Workload workspace" : "School directory"}
               </p>
               <h2>
                 {page === "Schools"
                   ? "Registered schools"
+                  : workload ? "School workload plans"
                   : "School configurations"}
               </h2>
             </div>
@@ -696,7 +702,7 @@ export function ClientPortal({
                       className="portal-school-card clickable-school"
                       key={s.id}
                       tabIndex={0}
-                      aria-label={`${structure && s.status === "ACTIVE" ? "Open configuration for" : "View school details for"} ${s.name}`}
+                      aria-label={`${(structure || workload) && s.status === "ACTIVE" ? `Open ${workload ? "workload" : "configuration"} for` : "View school details for"} ${s.name}`}
                       onClick={(event) => rowClick(event, s)}
                       onKeyDown={(event) => rowKey(event, s)}
                     >
@@ -741,6 +747,11 @@ export function ClientPortal({
                             onClick={() => onOpen(s, "workspace", "default")}
                           >
                             {structureAction(s.structureStatus)}
+                          </Button>
+                        )}
+                        {workload && (
+                          <Button disabled={s.status !== "ACTIVE" || !s.publishedRevisionId} onClick={() => onOpen(s, "workload", "default")}>
+                            {s.publishedRevisionId ? "Open workload" : "Publish structure first"}
                           </Button>
                         )}
                       </div>
@@ -810,6 +821,11 @@ export function ClientPortal({
                                 }
                               >
                                 {structureAction(s.structureStatus)}
+                              </Button>
+                            )}
+                            {workload && (
+                              <Button disabled={s.status !== "ACTIVE" || !s.publishedRevisionId} onClick={() => onOpen(s, "workload", "default")}>
+                                {s.publishedRevisionId ? "Open workload" : "Publish structure first"}
                               </Button>
                             )}
                           </td>

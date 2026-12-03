@@ -114,6 +114,7 @@ import {
   Onboarding,
 } from "../features/platform/forms";
 import { Structure } from "../features/structure/workspace";
+import { WorkloadWorkspace } from "../features/workload/workspace";
 const orgFields: Field[] = [
   {
     key: "name",
@@ -167,6 +168,7 @@ const clientNav = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Schools", icon: School },
   { name: "Structure Management", icon: Layers },
+  { name: "Workload Management", icon: BookOpen },
   { name: "Account & Subscription", icon: Receipt },
   { name: "Settings", icon: Settings },
 ];
@@ -211,7 +213,7 @@ export default function App() {
   }, [sidebar]);
   const [collapsed, setCollapsed] = useState(false);
   const [clientView, setClientView] = useState<
-    "directory" | "details" | "workspace"
+    "directory" | "details" | "workspace" | "workload"
   >("directory");
   const [selectedRevision, setSelectedRevision] = useState<
       string | undefined
@@ -298,7 +300,7 @@ export default function App() {
     !!user && !user.mustChangePassword && dataReady,
     {
       page,
-      year: clientView === "workspace" ? selectedYear : undefined,
+      year: ["workspace", "workload"].includes(clientView) ? selectedYear : undefined,
       revision: clientView === "workspace" ? selectedRevision : undefined,
       intent: clientView === "workspace" ? schoolIntent : undefined,
       school: institution?.id,
@@ -309,10 +311,10 @@ export default function App() {
           modal.type,
         )
           ? modal.type
-          : user?.role !== "PLATFORM_ADMIN" && clientView !== "directory"
+            : user?.role !== "PLATFORM_ADMIN" && clientView !== "directory"
             ? clientView === "details"
               ? "schoolDetails"
-              : "schoolWorkspace"
+              : clientView === "workload" ? "workloadWorkspace" : "schoolWorkspace"
             : undefined,
       record: modal?.type === "credentials" ? undefined : modal?.record?.id,
       organization: modal?.organizationId,
@@ -354,6 +356,8 @@ export default function App() {
         setClientView(
           route.workflow === "schoolDetails"
             ? "details"
+            : route.workflow === "workloadWorkspace"
+              ? "workload"
             : route.workflow === "schoolWorkspace"
               ? "workspace"
               : "directory",
@@ -372,7 +376,7 @@ export default function App() {
             : "default",
         );
         if (
-          ["schoolDetails", "schoolWorkspace"].includes(route.workflow || "")
+          ["schoolDetails", "schoolWorkspace", "workloadWorkspace"].includes(route.workflow || "")
         ) {
           setModalState(null);
           return;
@@ -418,7 +422,7 @@ export default function App() {
   );
   function openClientSchool(
     school: RecordData,
-    view: "details" | "workspace",
+    view: "details" | "workspace" | "workload",
     intent: SchoolIntent = "default",
   ) {
     void navigate(() => {
@@ -432,7 +436,7 @@ export default function App() {
       setInstitution(registered);
       setClientView(view);
       setSchoolIntent(intent);
-      setPage(view === "details" ? "Schools" : "Structure Management");
+      setPage(view === "details" ? "Schools" : view === "workload" ? "Workload Management" : "Structure Management");
     });
   }
   async function action(fn: () => Promise<any>, message?: string) {
@@ -1766,7 +1770,18 @@ export default function App() {
                 "Account & Subscription",
                 "Settings",
               ].includes(page) &&
-              (clientView === "workspace" && institution ? (
+              (clientView === "workload" && institution ? (
+                <WorkloadWorkspace
+                  key={institution.id}
+                  institution={institution}
+                  initialYear={selectedYear}
+                  onBack={() => {
+                    setClientView("directory");
+                    setPage("Workload Management");
+                  }}
+                  notify={notify}
+                />
+              ) : clientView === "workspace" && institution ? (
                 <Structure
                   key={institution.id}
                   institution={institution}

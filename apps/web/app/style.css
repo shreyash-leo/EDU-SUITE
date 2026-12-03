@@ -2541,3 +2541,24 @@ td { color: #374151; font-size: 12px; }
 
 .brand-symbol { transform: none; border-radius: 7px; }
 .copy-preview { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+/* Workload Management phases 1–5 */
+.workload-workspace { display: grid; gap: 18px; }
+.workload-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: 18px; align-items: start; }
+.workload-span { grid-column: 1 / -1; }
+.workload-targets, .weekday-picker { border: 1px solid var(--border, #d9e0e7); border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 16px 0; }
+.workload-targets legend, .weekday-picker legend { padding: 0 7px; font-weight: 700; }
+.workload-targets label, .weekday-picker label { display: inline-flex; align-items: center; gap: 7px; }
+.compact-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.compact-list li { border-top: 1px solid var(--border, #e2e8f0); padding-top: 9px; display: flex; justify-content: space-between; gap: 12px; }
+.compact-list li span { color: var(--muted, #64748b); font-size: .9rem; text-align: right; }
+.validation-list { display: grid; gap: 10px; margin: 18px 0; }
+.validation-item { border: 1px solid var(--border, #d9e0e7); border-left: 4px solid #64748b; border-radius: 8px; padding: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.validation-item.blocker { border-left-color: #b42318; background: #fff8f7; }
+.validation-item.warning { border-left-color: #b7791f; background: #fffaf0; }
+.validation-item.info { border-left-color: #2563eb; background: #f8fbff; }
+.validation-item p { margin: 6px 0; }
+.validation-item small { color: var(--muted, #64748b); }
+.validation-item .row-actions { max-width: 470px; }
+.validation-item .row-actions input { min-width: 230px; }
+@media (max-width: 900px) { .workload-grid { grid-template-columns: 1fr; } .workload-span { grid-column: auto; } }
+@media (max-width: 700px) { .validation-item { flex-direction: column; } .validation-item .row-actions, .validation-item .row-actions input { width: 100%; max-width: none; min-width: 0; } }

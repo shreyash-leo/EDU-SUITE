@@ -30,6 +30,7 @@ model Organization {
   institutions Institution[]
   subscriptions Subscription[]
   requests ChangeRequest[]
+  teachers Teacher[]
 }
 model User {
   id String @id @default(uuid())
@@ -72,6 +73,8 @@ model Institution {
   createdAt DateTime @default(now())
   years AcademicYear[]
   entitlement Entitlement?
+  workloadSubjects WorkloadSubject[]
+  teacherAssociations TeacherAssociation[]
   @@unique([organizationId,registration])
 }
 model Subscription {
@@ -117,6 +120,7 @@ model AcademicYear {
   draftRevisionId String? @unique
   draftRevision Revision? @relation("Draft",fields:[draftRevisionId],references:[id],onDelete:SetNull)
   revisions Revision[] @relation("YearRevisions")
+  workloadWorkspace WorkloadWorkspace?
   @@unique([institutionId,label])
   @@index([institutionId,startsAt])
 }
@@ -242,4 +246,82 @@ model PlatformSetting {
  values Json
  lock Int @default(0)
  updatedAt DateTime @updatedAt
+}
+
+model WorkloadWorkspace {
+  id String @id @default(uuid())
+  academicYearId String @unique
+  academicYear AcademicYear @relation(fields:[academicYearId],references:[id],onDelete:Cascade)
+  sourceStructureRevisionId String
+  draftRevisionId String? @unique
+  draftRevision WorkloadRevision? @relation("WorkloadDraft",fields:[draftRevisionId],references:[id],onDelete:SetNull)
+  approvedRevisionId String? @unique
+  approvedRevision WorkloadRevision? @relation("WorkloadApproved",fields:[approvedRevisionId],references:[id],onDelete:SetNull)
+  revisions WorkloadRevision[] @relation("WorkloadRevisions")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WorkloadRevision {
+  id String @id @default(uuid())
+  workspaceId String
+  workspace WorkloadWorkspace @relation("WorkloadRevisions",fields:[workspaceId],references:[id],onDelete:Cascade)
+  draftFor WorkloadWorkspace? @relation("WorkloadDraft")
+  approvedFor WorkloadWorkspace? @relation("WorkloadApproved")
+  sourceStructureRevisionId String
+  sequence Int
+  status String @default("DRAFT")
+  lock Int @default(0)
+  config Json @default("{\"offerings\":[],\"teacherProfiles\":[]}")
+  summary String @default("")
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  approvedAt DateTime?
+  approvedBy String?
+  approvalIssues Json?
+  @@unique([workspaceId,sequence])
+  @@index([sourceStructureRevisionId])
+}
+
+model WorkloadSubject {
+  id String @id @default(uuid())
+  institutionId String
+  institution Institution @relation(fields:[institutionId],references:[id],onDelete:Cascade)
+  name String
+  code String @default("")
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([institutionId,active,name])
+}
+
+model Teacher {
+  id String @id @default(uuid())
+  organizationId String
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+  employeeId String
+  name String
+  designation String @default("")
+  qualification String @default("")
+  email String @default("")
+  active Boolean @default(true)
+  associations TeacherAssociation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([organizationId,employeeId])
+  @@index([organizationId,active,name])
+}
+
+model TeacherAssociation {
+  id String @id @default(uuid())
+  teacherId String
+  teacher Teacher @relation(fields:[teacherId],references:[id],onDelete:Cascade)
+  institutionId String
+  institution Institution @relation(fields:[institutionId],references:[id],onDelete:Cascade)
+  boardIds String[] @default([])
+  campusLabel String @default("")
+  createdAt DateTime @default(now())
+  @@unique([teacherId,institutionId])
+  @@index([institutionId])
 }

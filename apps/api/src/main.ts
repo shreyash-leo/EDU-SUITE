@@ -331,6 +331,36 @@ class ApiController {
     if (path === "/academic-presets" && method === "GET") return service.academicPresets();
     if (path === "/organization-profile" && method === "GET") return service.organizationProfile(a);
     if (path === "/client-portal" && method === "GET") return service.clientPortal(a, req.query);
+    if (path === "/workload/teachers") {
+      if (method === "GET") return service.teachers(a, typeof req.query.search === "string" ? req.query.search : "");
+      if (method === "POST") return service.saveTeacher(a, body);
+    }
+    let workloadMatch = path.match(/^\/workload\/teachers\/([^/]+)$/);
+    if (workloadMatch && method === "PUT") return service.saveTeacher(a, body, z.string().uuid().parse(workloadMatch[1]));
+    workloadMatch = path.match(/^\/workload\/years\/([^/]+)(?:\/(draft|config|capacity|teacher-capacity|validate-targets|review|acknowledge-warning|approve|rebase|rebase-preview|copy-forward|timetable-contract))?$/);
+    if (workloadMatch) {
+      const yearId = z.string().uuid().parse(workloadMatch[1]);
+      if (!workloadMatch[2] && method === "GET") return service.workloadWorkspace(a, yearId, typeof req.query.revisionId === "string" ? z.string().uuid().parse(req.query.revisionId) : undefined);
+      if (workloadMatch[2] === "draft" && method === "POST") return service.createWorkloadDraft(a, yearId);
+      if (workloadMatch[2] === "config" && method === "PUT") return service.saveWorkloadConfig(a, yearId, body);
+      if (workloadMatch[2] === "capacity" && method === "GET") return service.workloadClassroomCapacity(a, yearId, z.string().uuid().parse(req.query.classroomId));
+      if (workloadMatch[2] === "teacher-capacity" && method === "POST") return service.teacherCapacityPreview(a, yearId, body);
+      if (workloadMatch[2] === "validate-targets" && method === "POST") return service.validateWorkloadTargets(a, yearId, body);
+      if (workloadMatch[2] === "review" && method === "GET") return service.workloadReview(a, yearId, typeof req.query.revisionId === "string" ? z.string().uuid().parse(req.query.revisionId) : undefined);
+      if (workloadMatch[2] === "acknowledge-warning" && method === "POST") return service.acknowledgeWorkloadWarning(a, yearId, body);
+      if (workloadMatch[2] === "approve" && method === "POST") return service.approveWorkload(a, yearId, body);
+      if (workloadMatch[2] === "rebase-preview" && method === "POST") return service.rebaseWorkload(a, yearId, body, true);
+      if (workloadMatch[2] === "rebase" && method === "POST") return service.rebaseWorkload(a, yearId, body);
+      if (workloadMatch[2] === "copy-forward" && method === "POST") return service.copyForwardWorkload(a, yearId, body);
+      if (workloadMatch[2] === "timetable-contract" && method === "GET") return service.workloadTimetableContract(a, yearId);
+    }
+    workloadMatch = path.match(/^\/institutions\/([^/]+)\/workload-subjects(?:\/([^/]+))?$/);
+    if (workloadMatch) {
+      const institutionId = z.string().uuid().parse(workloadMatch[1]);
+      if (!workloadMatch[2] && method === "GET") return service.workloadSubjects(a, institutionId);
+      if (!workloadMatch[2] && method === "POST") return service.saveWorkloadSubject(a, institutionId, body);
+      if (workloadMatch[2] && method === "PUT") return service.saveWorkloadSubject(a, institutionId, body, z.string().uuid().parse(workloadMatch[2]));
+    }
     const clientSchoolMatch = path.match(/^\/institutions\/([^/]+)\/portal$/);
     if (clientSchoolMatch && method === "GET") return service.clientSchool(a, clientSchoolMatch[1], typeof req.query.yearId === "string" ? req.query.yearId : undefined);
     if (path === "/dashboard" && method === "GET") return service.dashboard(a);

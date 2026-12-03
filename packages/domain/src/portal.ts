@@ -15,8 +15,9 @@ export function structureAction(status: StructureStatus) {
 }
 
 /** Entry points stay distinct: inspection never implicitly opens an editor. */
-export function schoolEntryDestination(section: string, accountStatus: string, status: StructureStatus): { view: "details" | "workspace"; intent: "default" | "review" | "edit" } {
+export function schoolEntryDestination(section: string, accountStatus: string, status: StructureStatus): { view: "details" | "workspace" | "workload"; intent: "default" | "review" | "edit" } {
   if (accountStatus !== "ACTIVE") return { view: "details", intent: "default" };
+  if (section === "Workload Management") return { view: "workload", intent: "default" };
   if (section === "Review & History") return { view: "workspace", intent: "review" };
   if (section === "Structure Management") return { view: "workspace", intent: status === "DRAFT_CHANGES_PENDING" ? "review" : status === "INCOMPLETE_ACTIVE" ? "edit" : "default" };
   return { view: "details", intent: "default" };
